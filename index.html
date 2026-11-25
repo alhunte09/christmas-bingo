@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Bingo Caller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Yellowtail&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+/* VOICE: warm, retro, loud enough for the back of the room.
+   IDEA: the party's Retro Christmas card turned into a bingo hall board.
+   PICTURE: a red glass ornament holding the current call; BINGO as tilted paper tiles over the board.
+   COLOUR and TYPE: cream paper, cranberry, teal, coral, pine, gold; Alfa Slab One tiles and numbers, Yellowtail script title.
+   LAYOUT: one landscape screen; caller controls hide for projection; guests get a follow-along view. */
+:root{color-scheme:light;--bg:#f8e9cc;--paper:#f1dcb4;--ink:#3a2418;--dim:#8a6a52;--red:#c8262c;--teal:#2a7c6f;--coral:#e9785c;--pine:#1d5a45;--gold:#dc9a2e;--cream:#fbf1dc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;position:relative}
+button,select,input{font:inherit;color:inherit}
+.spark{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header,main,.bar{position:relative;z-index:1}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:1.4vh 2.4vw .6vh;position:relative}
+.stripes{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:grid;gap:.6vh;z-index:-1}
+.stripes i{height:.9vh;min-height:5px}
+.stripes i:nth-child(1){background:var(--red)}.stripes i:nth-child(2){background:var(--coral)}.stripes i:nth-child(3){background:#5aa892}
+h1{margin:0;background:var(--bg);padding:0 1.2vw;font:400 clamp(30px,4.6vw,84px)/1.05 Yellowtail,cursive;color:var(--red);text-shadow:3px 3px 0 #f0b3a3;position:relative}
+h1::after{content:"";position:absolute;left:18%;right:8%;bottom:-.5vh;height:.5vh;min-height:3px;background:var(--gold);border-radius:50%;transform:rotate(-2deg)}
+.meta{background:var(--bg);padding:0 1vw;display:flex;align-items:center;gap:14px}
+.count{font-weight:800;font-size:clamp(15px,1.6vw,30px);color:var(--dim);white-space:nowrap}
+.count b{color:var(--red)}
+.live{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--paper);color:var(--dim);white-space:nowrap}
+.live.on{background:var(--teal);color:var(--cream)}
+main{flex:1;display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:2.4vw;padding:1.2vh 2.4vw 1.8vh;min-height:0}
+.left{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1.6vh;min-height:0}
+.orn{position:relative;width:min(100%,44vh);aspect-ratio:1;margin-top:3vh}
+.cap{position:absolute;left:50%;top:-4.2%;width:18%;height:9%;transform:translateX(-50%);background:linear-gradient(90deg,#9a6c18,#f2cf72 45%,#9a6c18);border-radius:4px 4px 2px 2px}
+.cap::before{content:"";position:absolute;left:50%;top:-70%;width:46%;height:90%;transform:translateX(-50%);border:3px solid #c9952e;border-bottom:0;border-radius:50% 50% 0 0}
+.ball{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.5),transparent 22%),radial-gradient(circle at 50% 55%,#d8343a,#8c1419 80%);box-shadow:.8vh 1.2vh 0 rgba(58,36,24,.18);display:grid;place-items:center}
+.face{width:64%;aspect-ratio:1;border-radius:50%;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 -.8vh 1.6vh rgba(58,36,24,.15)}
+.face .lt{font:400 clamp(20px,5.2vh,80px)/1 'Alfa Slab One',serif}
+.face .nm{font:400 clamp(44px,14vh,210px)/.95 'Alfa Slab One',serif;color:var(--ink)}
+.face.empty .nm{font:400 clamp(30px,8vh,120px)/1 Yellowtail,cursive;color:var(--red)}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.55) rotate(-12deg)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.recent{width:100%;text-align:center}
+.lbl{font-size:clamp(13px,1.2vw,22px);color:var(--dim);font-weight:600;margin-bottom:.8vh}
+.chips{display:flex;justify-content:center;gap:.8vw;flex-wrap:wrap;min-height:6vh}
+.chip{width:clamp(40px,6.2vh,96px);aspect-ratio:1;border-radius:50%;background:var(--cream);border:3px solid var(--c);color:var(--c);display:grid;place-items:center;font:400 clamp(12px,1.9vh,28px)/1 'Alfa Slab One',serif}
+.patt{display:flex;align-items:center;gap:1.4vw;background:var(--paper);border-radius:14px;padding:1.2vh 1.4vw;width:100%}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:clamp(70px,12vh,180px);flex:none}
+.mini i{aspect-ratio:1;border-radius:3px;background:var(--bg);display:grid;place-items:center;font-style:normal;font-size:10px;color:var(--cream)}
+.mini i.on{background:var(--red)}
+.mini i.free{background:var(--gold)}
+.pname{font:400 clamp(16px,1.9vw,36px)/1.05 'Alfa Slab One',serif;color:var(--pine)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,2.4fr) repeat(15,minmax(0,1fr));gap:.4vh .9vw;min-height:0;height:100%}
+.tile{display:grid;place-items:center;background:var(--c);color:var(--cream);font:400 clamp(26px,6vh,96px)/1 'Alfa Slab One',serif;text-shadow:.35vh .35vh 0 rgba(0,0,0,.28);transform:rotate(var(--r));box-shadow:.5vh .6vh 0 rgba(58,36,24,.2);margin:0 .6vw .8vh;border-radius:3px}
+.cell{display:grid;place-items:center;border:0;border-radius:6px;background:var(--paper);color:rgba(58,36,24,.42);font:400 clamp(12px,2.9vh,40px)/1 'Alfa Slab One',serif;cursor:pointer;padding:0;transition:background .25s,color .25s}
+.cell.on{background:var(--c);color:var(--cream)}
+.cell.last{outline:3px solid var(--ink);outline-offset:1px}
+body.viewer .cell{cursor:default}
+.cell:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:1.2vh 2.4vw 1.8vh;border-top:2px solid var(--paper);background:var(--bg)}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--paper);background:var(--cream);font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--coral)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.main{background:var(--red);color:var(--cream);border-color:transparent;font-weight:800;padding:0 28px;font-size:18px}
+.btn.on{background:var(--teal);border-color:transparent;color:var(--cream)}
+.prog{flex:1;min-width:90px;height:8px;border-radius:4px;background:var(--paper);overflow:hidden}
+.prog span{display:block;height:100%;width:0;background:var(--gold)}
+.keys{font-size:13px;color:var(--dim)}
+.vbar{display:none}
+body.viewer .cbar{display:none}
+body.viewer .vbar{display:flex}
+body.clean .bar{display:none}
+.showbar{position:fixed;right:12px;bottom:12px;opacity:0;transition:opacity .3s;z-index:2}
+body.clean:hover .showbar{opacity:.9}
+body:not(.clean) .showbar{display:none}
+.ov{position:fixed;inset:0;background:rgba(58,36,24,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.open{display:flex}
+.dlg{background:var(--bg);border-radius:18px;padding:24px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:8px 10px 0 rgba(58,36,24,.2)}
+.dlg h2{margin:0 0 14px;font:400 26px/1.1 'Alfa Slab One',serif;color:var(--red)}
+.fld{display:grid;gap:6px;margin-bottom:16px}
+.fld>span{font-weight:600;font-size:14px;color:var(--dim)}
+.fld input[type=text],.fld select{min-height:46px;border-radius:10px;border:2px solid var(--paper);background:var(--cream);padding:0 12px;font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.edit{display:grid;grid-template-columns:repeat(5,44px);gap:4px}
+.edit button{height:44px;border-radius:6px;border:2px solid var(--paper);background:var(--cream);cursor:pointer;font-weight:800}
+.edit button.on{background:var(--red);color:var(--cream)}
+.row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+@media(max-width:760px){
+  html,body{height:auto}
+  header{flex-wrap:wrap}
+  main{flex:none}
+  .bar{position:sticky;bottom:0}
+  main{grid-template-columns:1fr;gap:16px}
+  .orn{width:min(62vw,280px)}
+  .board{height:auto;grid-template-rows:64px repeat(15,30px)}
+  .tile{font-size:30px}.cell{font-size:14px}
+  .keys{display:none}
+}
+</style>
+</head>
+<body>
+<svg class="spark" aria-hidden="true" id="spark"></svg>
+<header>
+  <div class="stripes"><i></i><i></i><i></i></div>
+  <h1 id="title">Christmas Party Bingo</h1>
+  <div class="meta"><span class="live" id="live">Local game</span><div class="count"><b id="cnt">0</b> of 75 called</div></div>
+</header>
+<main>
+  <section class="left">
+    <div class="orn" aria-live="assertive">
+      <div class="cap"></div>
+      <div class="ball"><div class="face empty" id="face"><span class="lt" id="fl">&nbsp;</span><span class="nm" id="fn">Ready</span></div></div>
+    </div>
+    <div class="recent"><div class="lbl">Previous calls</div><div class="chips" id="chips"></div></div>
+    <div class="patt"><div class="mini" id="mini"></div><div><div class="lbl" style="margin:0">Playing for</div><div class="pname" id="pname"></div></div></div>
+  </section>
+  <section class="board" id="board" aria-label="Bingo board"></section>
+</main>
+<div class="bar cbar">
+  <button class="btn main" id="next">Call next</button>
+  <button class="btn" id="auto">Auto: off</button>
+  <div class="prog" title="Time until next auto call"><span id="prog"></span></div>
+  <button class="btn" id="undo">Undo</button>
+  <button class="btn" id="newg">New game</button>
+  <button class="btn" id="set">Settings</button>
+  <button class="btn" id="fs">Full screen</button>
+  <button class="btn" id="hide">Hide controls</button>
+  <button class="btn" id="disp">Use as display screen</button>
+  <span class="keys">Space: call · A: auto · U: undo · F: full screen · H: hide</span>
+</div>
+<div class="bar vbar">
+  <span class="keys" style="flex:1" id="vMsg">Following the caller live. New numbers light up on their own.</span>
+  <button class="btn" id="vSound">Sound: off</button>
+  <button class="btn" id="vfs">Full screen</button>
+  <button class="btn" id="vHide">Hide bar</button>
+  <button class="btn" id="vExit">Back to caller controls</button>
+  <button class="btn" id="vLogin">Host login</button>
+</div>
+<button class="btn showbar" id="showbar">Show controls</button>
+
+<div class="ov" id="ovNew"><div class="dlg">
+  <h2>Start a new game?</h2>
+  <p>This clears every called number from the board, on every screen following along.</p>
+  <div class="row"><button class="btn" data-close>Keep playing</button><button class="btn main" id="confirmNew">New game</button></div>
+</div></div>
+
+<div class="ov" id="ovPin"><div class="dlg">
+  <h2>Host login</h2>
+  <form id="pinForm">
+  <label class="fld"><span>Host PIN</span><input type="text" id="pinIn" autocomplete="off" inputmode="text" maxlength="40"></label>
+  <p class="keys" id="pinMsg" role="status"></p>
+  <div class="row"><button type="button" class="btn" data-close>Cancel</button><button class="btn main" type="submit">Unlock controls</button></div>
+  </form>
+</div></div>
+
+<div class="ov" id="ovSet"><div class="dlg">
+  <h2>Settings</h2>
+  <label class="fld"><span>Title on screen</span><input type="text" id="sTitle" maxlength="48"></label>
+  <label class="fld"><span>Winning pattern</span><select id="sPatt"></select></label>
+  <div class="fld" id="customWrap"><span>Tap squares to build your pattern</span><div class="edit" id="sEdit"></div></div>
+  <label class="fld"><span>Auto-call every</span><select id="sInt"></select></label>
+  <label class="fld"><span>Chime before each call</span><select id="sChime"></select></label>
+  <div class="fld"><span>Sounds on this device</span><div class="seg"><button class="btn" id="sSound"></button></div></div>
+  <div class="fld"><span>Read numbers aloud</span><div class="seg"><button class="btn" id="sVoice"></button><button class="btn" id="sTest">Test sound</button></div></div>
+  <div class="fld" id="outWrap"><span>Host mode on this device</span><div class="seg"><button class="btn" id="sOut">Sign out as host</button></div></div>
+  <p class="keys">Using a real ball cage? Click any number on the board to mark or unmark it.</p>
+  <div class="row"><button class="btn main" data-close>Done</button></div>
+</div></div>
+
+<script>
+{
+/* ====== SETUP: paste your Supabase values here ====== */
+const SUPABASE_URL = 'https://rjcdahrpdcltbzxqxqcp.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqY2RhaHJwZGNsdGJ6eHF4cWNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDYxODksImV4cCI6MjEwODc4MjE4OX0.BHFk7I8ING6l7sNeM67lT-EJ0svJCem9zQXZpsbEp4o';
+const GAME_ID = 'christmas';
+/* ==================================================== */
+const L='BINGO', $=id=>document.getElementById(id);
+const COL=['#c8262c','#2a7c6f','#e9785c','#1d5a45','#dc9a2e'], ROT=[-4,3,-2,4,-3];
+const PATTS={line:['Any line','0000000000111110000000000'],corners:['Four corners','1000100000000000000010001'],x:['Letter X','1000101010001000101010001'],tree:['Christmas tree','0010001110111110010000100'],frame:['Outside frame','1111110001100011000111111'],t:['Letter T','1111100100001000010000100'],stamp:['Postage stamp','1100011000000000000000000'],blackout:['Blackout','1111111111111111111111111'],custom:['Custom pattern','']};
+const INTS=[5,8,10,15,20,30];
+const CHIMES=[['bells','Jingle bells'],['ding','Single ding'],['sleigh','Sleigh shake'],['none','No chime']];
+let S={called:[],patt:'line',custom:Array(25).fill(0),title:'Christmas Party Bingo',int:10,chime:'bells',voice:true,vSound:false,sound:true,display:false,pin:''};
+try{S.pin=localStorage.getItem('xmasBingoPin')||''}catch(e){}
+const savePin=()=>{try{localStorage.setItem('xmasBingoPin',S.pin)}catch(e){}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('xmasBingo2')||'{}'))}catch(e){}
+const saveLocal=()=>{try{const {pin,...rest}=S;localStorage.setItem('xmasBingo2',JSON.stringify(rest))}catch(e){}};
+const col=n=>Math.floor((n-1)/15), letter=n=>L[col(n)];
+let viewer=false, sb=null, canEdit=true, lastPushed='';
+
+/* sparkles from the party art */
+{const pts=[[4,9,1.3,3],[12,30,.8,0],[6,62,1,4],[2,88,.7,1],[96,8,1.1,0],[90,26,.8,4],[98,55,1,1],[94,84,1.3,2],[30,4,.7,4],[64,3,.8,1],[48,97,.9,0],[75,96,.7,2]];
+ $('spark').innerHTML=pts.map(([x,y,s,c])=>`<svg x="${x}%" y="${y}%" overflow="visible"><path transform="scale(${s*2.4})" d="M0-10L1.6-1.6L10 0L1.6 1.6L0 10L-1.6 1.6L-10 0L-1.6-1.6Z" fill="${COL[c]}" opacity=".55"/></svg>`).join('')}
+
+/* board: BINGO tiles on top, numbers in columns */
+let html=L.split('').map((l,c)=>`<div class="tile" style="--c:${COL[c]};--r:${ROT[c]}deg">${l}</div>`).join('');
+for(let r=0;r<15;r++)for(let c=0;c<5;c++){const n=c*15+r+1;html+=`<button class="cell" style="--c:${COL[c]}" data-n="${n}" aria-label="${L[c]} ${n}">${n}</button>`}
+$('board').innerHTML=html;
+const cells={};$('board').querySelectorAll('.cell').forEach(b=>cells[b.dataset.n]=b);
+
+function render(){
+  $('title').textContent=S.title||'Bingo';
+  $('cnt').textContent=S.called.length;
+  const last=S.called[S.called.length-1];
+  for(const n in cells){cells[n].classList.toggle('on',S.called.includes(+n));cells[n].classList.toggle('last',+n===last)}
+  const f=$('face');
+  if(last){f.classList.remove('empty');$('fl').textContent=letter(last);$('fl').style.color=COL[col(last)];$('fn').textContent=last}
+  else{f.classList.add('empty');$('fl').innerHTML='&nbsp;';$('fn').textContent='Ready'}
+  $('chips').innerHTML=S.called.slice(-6,-1).reverse().map(n=>`<div class="chip" style="--c:${COL[col(n)]}">${letter(n)}${n}</div>`).join('');
+  const p=S.patt==='custom'?S.custom.join(''):PATTS[S.patt][1];
+  $('mini').innerHTML=[...p].map((v,i)=>i===12?'<i class="free">★</i>':`<i class="${v==1?'on':''}"></i>`).join('');
+  $('pname').textContent=PATTS[S.patt][0];
+  $('undo').disabled=!S.called.length;
+  $('next').disabled=S.called.length>=75;
+  $('vSound').textContent=S.vSound?'Sound: on':'Sound: off';$('vSound').classList.toggle('on',S.vSound);
+  saveLocal();
+}
+
+/* sound */
+let ac;
+const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac};
+function tone(f,t0,d,type='sine',vol=.25){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(vol,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
+function shake(t0){const a=ctx();if(!a)return;const len=a.sampleRate*.08,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource(),hp=a.createBiquadFilter(),g=a.createGain();hp.type='highpass';hp.frequency.value=6000;g.gain.value=.35;s.buffer=buf;s.connect(hp).connect(g).connect(a.destination);s.start(a.currentTime+t0)}
+function chime(){
+  if(S.chime==='bells'){[0,.18,.36].forEach(t=>{tone(1319,t,.5);tone(3640,t,.25,'sine',.06)})}
+  else if(S.chime==='ding'){tone(1568,0,1.1);tone(3136,0,.4,'sine',.07)}
+  else if(S.chime==='sleigh'){for(let i=0;i<6;i++)shake(i*.09);tone(2093,.05,.4,'sine',.08)}
+}
+function speak(n){
+  if(!S.voice||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(`${letter(n)}. ${n}.`);u.rate=.85;speechSynthesis.speak(u)}catch(e){}
+}
+function pop(){const f=$('face');f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')}
+function announce(n,sound=S.sound){if(sound){chime();setTimeout(()=>speak(n),S.chime==='none'?0:650)}pop()}
+
+/* shared game: one document the caller writes, everyone else follows */
+const shared=()=>({called:S.called.slice(),patt:S.patt,custom:S.custom.slice(),title:S.title});
+let writing=false,dirty=false;
+async function push(){
+  if(!sb||viewer)return;
+  if(writing){dirty=true;return}
+  writing=true;
+  const st=shared();lastPushed=JSON.stringify(st);
+  try{const {error}=await sb.rpc('bingo_update',{p_game:GAME_ID,p_pin:S.pin,p_state:st});
+    if(error){if(/pin/i.test(error.message||'')){S.pin='';savePin();becomeViewer();setLive('Host PIN no longer valid')}else setLive('Save failed · check connection')}}
+  catch(e){setLive('Save failed · check connection')}
+  writing=false;
+  if(dirty){dirty=false;push()}
+}
+function clean(d){
+  const out={};
+  if(Array.isArray(d.called)){const seen=new Set();out.called=d.called.filter(n=>Number.isInteger(n)&&n>=1&&n<=75&&!seen.has(n)&&seen.add(n))}
+  if(typeof d.patt==='string'&&PATTS[d.patt])out.patt=d.patt;
+  if(Array.isArray(d.custom)&&d.custom.length===25)out.custom=d.custom.map(v=>v?1:0);
+  if(typeof d.title==='string')out.title=d.title.slice(0,48);
+  return out;
+}
+function applyRemote(d){
+  const prevLast=S.called[S.called.length-1];
+  Object.assign(S,clean(d));
+  const last=S.called[S.called.length-1];
+  render();
+  if(last&&last!==prevLast)announce(last,viewer?S.vSound:false);
+}
+function updateMode(){
+  viewer=!canEdit||S.display;
+  document.body.classList.toggle('viewer',viewer);
+  if(viewer){stopAuto();document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'))}
+  $('vExit').style.display=canEdit&&S.display?'':'none';
+  $('vLogin').style.display=sb&&!canEdit?'':'none';
+  $('outWrap').style.display=sb&&canEdit?'':'none';
+  $('vMsg').textContent=S.display?'Display screen: numbers called from the host device show up here.':'Following the caller live. New numbers light up on their own.';
+  render();
+}
+function becomeViewer(){canEdit=false;updateMode()}
+function setDisplay(on){S.display=on;if(on)S.vSound=true;document.body.classList.remove('clean');updateMode();if(on)ctx()}
+function setLive(t,on){$('live').textContent=t;$('live').classList.toggle('on',!!on)}
+
+const remote=d=>{if(!d||typeof d!=='object')return;if(!viewer&&(writing||dirty))return;if(!viewer&&JSON.stringify(d)===lastPushed)return;applyRemote(d)};
+async function fetchState(){
+  const {data,error}=await sb.from('bingo_game').select('state').eq('id',GAME_ID).maybeSingle();
+  if(error)throw error;
+  return data?data.state:null;
+}
+async function checkPin(pin){
+  const {data,error}=await sb.rpc('bingo_check_pin',{p_game:GAME_ID,p_pin:pin});
+  if(error)throw error;
+  return data===true;
+}
+function liveLabel(){setLive(S.display?'Live · display screen':viewer?'Live':'Live · you are the host',true)}
+setTimeout(async()=>{
+  const ok=SUPABASE_URL.startsWith('https://')&&!SUPABASE_KEY.startsWith('PASTE')&&window.supabase;
+  if(!ok){setLive('Local game');return}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});
+  canEdit=false;updateMode();setLive('Connecting…');
+  try{
+    if(S.pin){canEdit=await checkPin(S.pin);if(!canEdit){S.pin='';savePin()}}
+    updateMode();
+    const st=await fetchState();
+    if(st&&Object.keys(st).length)applyRemote(st);else if(canEdit)push();
+    liveLabel();
+  }catch(e){setLive("Can't reach live game")}
+  sb.channel('bingo-'+GAME_ID).on('postgres_changes',{event:'UPDATE',schema:'public',table:'bingo_game',filter:'id=eq.'+GAME_ID},p=>{remote(p.new&&p.new.state);liveLabel()})
+    .subscribe(status=>{if(status==='SUBSCRIBED')liveLabel();else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')setLive('Reconnecting…')});
+  const resync=async()=>{try{remote(await fetchState())}catch(e){}};
+  setInterval(resync,15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resync()});
+},0);
+
+/* host login */
+$('vLogin').onclick=()=>{$('pinIn').value='';$('pinMsg').textContent='';open('ovPin');setTimeout(()=>$('pinIn').focus(),50)};
+$('pinForm').addEventListener('submit',async e=>{e.preventDefault();const pin=$('pinIn').value.trim();if(!pin)return;
+  $('pinMsg').textContent='Checking…';
+  try{if(await checkPin(pin)){S.pin=pin;savePin();canEdit=true;S.display=false;$('ovPin').classList.remove('open');updateMode();liveLabel()}else $('pinMsg').textContent="That PIN didn't work. Try again."}
+  catch(err){$('pinMsg').textContent="Couldn't reach the game. Check the connection."}});
+$('sOut').onclick=()=>{S.pin='';savePin();canEdit=false;$('ovSet').classList.remove('open');updateMode();liveLabel()};
+
+/* calling */
+function rand(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
+function change(){render();push()}
+function callNext(){
+  if(viewer)return;
+  const left=[];for(let n=1;n<=75;n++)if(!S.called.includes(n))left.push(n);
+  if(!left.length){stopAuto();return}
+  const n=left[rand(left.length)];S.called.push(n);change();announce(n);nextAt=Date.now()+S.int*1000;
+}
+$('board').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b||viewer)return;const n=+b.dataset.n,i=S.called.indexOf(n);
+  if(i>=0)S.called.splice(i,1);else{S.called.push(n);announce(n)}change()});
+function undo(){if(!viewer&&S.called.length){S.called.pop();change()}}
+
+/* auto */
+let timer=null,nextAt=0;
+function startAuto(){if(viewer||S.called.length>=75)return;ctx();nextAt=Date.now()+S.int*1000;timer=setInterval(()=>{const left=nextAt-Date.now();$('prog').style.width=Math.min(100,100-left/(S.int*10))+'%';if(left<=0)callNext()},100);$('auto').classList.add('on');$('auto').textContent='Auto: on · '+S.int+'s'}
+function stopAuto(){clearInterval(timer);timer=null;$('prog').style.width='0';$('auto').classList.remove('on');$('auto').textContent='Auto: off'}
+const toggleAuto=()=>timer?stopAuto():startAuto();
+
+/* dialogs */
+const open=id=>$(id).classList.add('open');
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o||e.target.hasAttribute('data-close'))o.classList.remove('open')}));
+$('confirmNew').onclick=()=>{stopAuto();S.called=[];change();$('ovNew').classList.remove('open')};
+function fillSettings(){
+  $('sTitle').value=S.title;
+  $('sPatt').innerHTML=Object.entries(PATTS).map(([k,v])=>`<option value="${k}" ${S.patt===k?'selected':''}>${v[0]}</option>`).join('');
+  $('customWrap').style.display=S.patt==='custom'?'':'none';
+  $('sEdit').innerHTML=S.custom.map((v,i)=>i===12?'<button disabled class="on">★</button>':`<button data-i="${i}" class="${v?'on':''}" aria-label="Square ${i+1}"></button>`).join('');
+  $('sInt').innerHTML=INTS.map(s=>`<option value="${s}" ${S.int==s?'selected':''}>${s} seconds</option>`).join('');
+  $('sChime').innerHTML=CHIMES.map(([k,v])=>`<option value="${k}" ${S.chime===k?'selected':''}>${v}</option>`).join('');
+  $('sSound').textContent=S.sound?'Sounds: on':'Sounds: off';$('sSound').classList.toggle('on',S.sound);
+  $('sVoice').textContent=S.voice?'Voice: on':'Voice: off';$('sVoice').classList.toggle('on',S.voice);
+}
+let tT;
+$('sTitle').oninput=e=>{S.title=e.target.value;render();clearTimeout(tT);tT=setTimeout(push,600)};
+$('sPatt').onchange=e=>{S.patt=e.target.value;change();fillSettings()};
+$('sEdit').onclick=e=>{const b=e.target.closest('[data-i]');if(b){S.custom[+b.dataset.i]^=1;change();fillSettings()}};
+$('sInt').onchange=e=>{S.int=+e.target.value;saveLocal();if(timer){stopAuto();startAuto()}};
+$('sChime').onchange=e=>{S.chime=e.target.value;saveLocal();chime()};
+$('sSound').onclick=()=>{S.sound=!S.sound;saveLocal();fillSettings()};
+$('sVoice').onclick=()=>{S.voice=!S.voice;saveLocal();fillSettings()};
+$('sTest').onclick=()=>announce(S.called[S.called.length-1]||7,true);
+
+/* controls */
+$('next').onclick=()=>{ctx();callNext()};
+$('auto').onclick=toggleAuto;
+$('undo').onclick=undo;
+$('newg').onclick=()=>open('ovNew');
+$('set').onclick=()=>{fillSettings();open('ovSet')};
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+$('fs').onclick=fs;$('vfs').onclick=fs;
+$('vSound').onclick=()=>{S.vSound=!S.vSound;if(S.vSound)ctx();render()};
+const hide=()=>document.body.classList.toggle('clean');
+$('hide').onclick=hide;$('showbar').onclick=hide;$('vHide').onclick=hide;
+$('disp').onclick=()=>setDisplay(true);$('vExit').onclick=()=>setDisplay(false);
+document.addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='escape'){document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));return}
+  if(e.target.closest('input,select,.dlg'))return;
+  if(k==='f')return fs();
+  if(k==='h')return hide();
+  if(viewer)return;
+  if(k===' '||k==='enter'){e.preventDefault();ctx();callNext()}
+  else if(k==='a')toggleAuto();else if(k==='u')undo();
+});
+updateMode();
+}
+</script>
+</body>
+</html>
