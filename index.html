@@ -3,54 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Christmas Bingo Caller</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Christmas Party Bingo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Yellowtail&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
-/* VOICE: warm, retro, loud enough for the back of the room.
-   IDEA: the party's Retro Christmas card turned into a bingo hall board.
-   PICTURE: a red glass ornament holding the current call; BINGO as tilted paper tiles over the board.
-   COLOUR and TYPE: cream paper, cranberry, teal, coral, pine, gold; Alfa Slab One tiles and numbers, Yellowtail script title.
-   LAYOUT: one landscape screen; caller controls hide for projection; guests get a follow-along view. */
 :root{color-scheme:light;--bg:#f8e9cc;--paper:#f1dcb4;--ink:#3a2418;--dim:#8a6a52;--red:#c8262c;--teal:#2a7c6f;--coral:#e9785c;--pine:#1d5a45;--gold:#dc9a2e;--cream:#fbf1dc}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;position:relative}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;position:relative}
 button,select,input{font:inherit;color:inherit}
 .spark{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 header,main,.bar{position:relative;z-index:1}
-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:1.4vh 2.4vw .6vh;position:relative}
-.stripes{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:grid;gap:.6vh;z-index:-1}
-.stripes i{height:.9vh;min-height:5px}
-.stripes i:nth-child(1){background:var(--red)}.stripes i:nth-child(2){background:var(--coral)}.stripes i:nth-child(3){background:#5aa892}
-h1{margin:0;background:var(--bg);padding:0 1.2vw;font:400 clamp(30px,4.6vw,84px)/1.05 Yellowtail,cursive;color:var(--red);text-shadow:3px 3px 0 #f0b3a3;position:relative}
-h1::after{content:"";position:absolute;left:18%;right:8%;bottom:-.5vh;height:.5vh;min-height:3px;background:var(--gold);border-radius:50%;transform:rotate(-2deg)}
-.meta{background:var(--bg);padding:0 1vw;display:flex;align-items:center;gap:14px}
-.count{font-weight:800;font-size:clamp(15px,1.6vw,30px);color:var(--dim);white-space:nowrap}
-.count b{color:var(--red)}
-.live{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--paper);color:var(--dim);white-space:nowrap}
-.live.on{background:var(--teal);color:var(--cream)}
-main{flex:1;display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:2.4vw;padding:1.2vh 2.4vw 1.8vh;min-height:0}
-.left{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1.6vh;min-height:0}
-.orn{position:relative;width:min(100%,44vh);aspect-ratio:1;margin-top:3vh}
-.cap{position:absolute;left:50%;top:-4.2%;width:18%;height:9%;transform:translateX(-50%);background:linear-gradient(90deg,#9a6c18,#f2cf72 45%,#9a6c18);border-radius:4px 4px 2px 2px}
-.cap::before{content:"";position:absolute;left:50%;top:-70%;width:46%;height:90%;transform:translateX(-50%);border:3px solid #c9952e;border-bottom:0;border-radius:50% 50% 0 0}
-.ball{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.5),transparent 22%),radial-gradient(circle at 50% 55%,#d8343a,#8c1419 80%);box-shadow:.8vh 1.2vh 0 rgba(58,36,24,.18);display:grid;place-items:center}
-.face{width:64%;aspect-ratio:1;border-radius:50%;background:var(--cream);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 -.8vh 1.6vh rgba(58,36,24,.15)}
-.face .lt{font:400 clamp(20px,5.2vh,80px)/1 'Alfa Slab One',serif}
-.face .nm{font:400 clamp(44px,14vh,210px)/.95 'Alfa Slab One',serif;color:var(--ink)}
-.face.empty .nm{font:400 clamp(30px,8vh,120px)/1 Yellowtail,cursive;color:var(--red)}
-.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-@keyframes pop{from{transform:scale(.55) rotate(-12deg)}to{transform:none}}
-@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+header{display:flex;align-items:center;gap:1.6vw;padding:1.8vh 2.4vw .6vh}
+.st{flex:1;display:grid;gap:.6vh}
+.st i{height:.9vh;min-height:5px;border-radius:3px}
+.st i:nth-child(1){background:var(--red)}.st i:nth-child(2){background:var(--coral)}.st i:nth-child(3){background:#5aa892}
+.st.l{max-width:8vw}
+h1{margin:0;font:400 clamp(30px,4.8vw,88px)/1.1 Yellowtail,cursive;color:var(--red);text-shadow:3px 3px 0 #f0b3a3;white-space:nowrap;position:relative;padding-bottom:.6vh;cursor:default;user-select:none}
+h1::after{content:"";position:absolute;left:20%;right:6%;bottom:0;height:.5vh;min-height:3px;background:var(--gold);border-radius:50%;transform:rotate(-1.5deg)}
+.logo{height:clamp(26px,4.6vh,64px);width:auto;flex:none}
+main{flex:1;display:grid;grid-template-columns:minmax(0,30%) minmax(0,1fr);gap:2.4vw;padding:1.2vh 2.4vw 2vh;min-height:0}
+.left{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;min-height:0}
+.orn{width:min(100%,40vh);margin-top:3vh}
+.orn svg{display:block;width:100%;height:auto;overflow:visible}
+.orn .g{transform-origin:100px 100px}
+.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6) rotate(-10deg)}to{transform:none}}
+.swing{animation:swing 6s ease-in-out infinite;transform-origin:100px -30px}
+@keyframes swing{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.pop,.swing{animation:none}}
 .recent{width:100%;text-align:center}
 .lbl{font-size:clamp(13px,1.2vw,22px);color:var(--dim);font-weight:600;margin-bottom:.8vh}
 .chips{display:flex;justify-content:center;gap:.8vw;flex-wrap:wrap;min-height:6vh}
 .chip{width:clamp(40px,6.2vh,96px);aspect-ratio:1;border-radius:50%;background:var(--cream);border:3px solid var(--c);color:var(--c);display:grid;place-items:center;font:400 clamp(12px,1.9vh,28px)/1 'Alfa Slab One',serif}
 .patt{display:flex;align-items:center;gap:1.4vw;background:var(--paper);border-radius:14px;padding:1.2vh 1.4vw;width:100%}
-.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:clamp(70px,12vh,180px);flex:none}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:clamp(64px,10vh,160px);flex:none}
 .mini i{aspect-ratio:1;border-radius:3px;background:var(--bg);display:grid;place-items:center;font-style:normal;font-size:10px;color:var(--cream)}
 .mini i.on{background:var(--red)}
 .mini i.free{background:var(--gold)}
@@ -70,14 +60,13 @@ body.viewer .cell{cursor:default}
 .btn.on{background:var(--teal);border-color:transparent;color:var(--cream)}
 .prog{flex:1;min-width:90px;height:8px;border-radius:4px;background:var(--paper);overflow:hidden}
 .prog span{display:block;height:100%;width:0;background:var(--gold)}
-.keys{font-size:13px;color:var(--dim)}
+.note{font-size:13px;color:var(--dim)}
+.status{font-size:13px;font-weight:800;color:var(--red)}
 .vbar{display:none}
 body.viewer .cbar{display:none}
 body.viewer .vbar{display:flex}
 body.clean .bar{display:none}
-.showbar{position:fixed;right:12px;bottom:12px;opacity:0;transition:opacity .3s;z-index:2}
-body.clean:hover .showbar{opacity:.9}
-body:not(.clean) .showbar{display:none}
+body.clean.idle{cursor:none}
 .ov{position:fixed;inset:0;background:rgba(58,36,24,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
 .ov.open{display:flex}
 .dlg{background:var(--bg);border-radius:18px;padding:24px;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:8px 10px 0 rgba(58,36,24,.2)}
@@ -92,29 +81,56 @@ body:not(.clean) .showbar{display:none}
 .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
 @media(max-width:760px){
   html,body{height:auto}
-  header{flex-wrap:wrap}
-  main{flex:none}
-  .bar{position:sticky;bottom:0}
-  main{grid-template-columns:1fr;gap:16px}
-  .orn{width:min(62vw,280px)}
+  body{overflow:auto}
+  header{flex-wrap:wrap;justify-content:center}
+  .st{display:none}
+  main{flex:none;grid-template-columns:1fr;gap:16px}
+  .orn{width:min(70vw,300px);margin-top:12px}
   .board{height:auto;grid-template-rows:64px repeat(15,30px)}
   .tile{font-size:30px}.cell{font-size:14px}
-  .keys{display:none}
+  .bar{position:sticky;bottom:0}
+  .note.k{display:none}
 }
 </style>
 </head>
 <body>
 <svg class="spark" aria-hidden="true" id="spark"></svg>
 <header>
-  <div class="stripes"><i></i><i></i><i></i></div>
-  <h1 id="title">Christmas Party Bingo</h1>
-  <div class="meta"><span class="live" id="live">Local game</span><div class="count"><b id="cnt">0</b> of 75 called</div></div>
+  <div class="st l"><i></i><i></i><i></i></div>
+  <h1 id="title" title="Double-click to show or hide the controls">Christmas Party Bingo</h1>
+  <div class="st"><i></i><i></i><i></i></div>
+  <img class="logo" alt="Rise Church" src="data:image/png;base64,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">
 </header>
 <main>
   <section class="left">
     <div class="orn" aria-live="assertive">
-      <div class="cap"></div>
-      <div class="ball"><div class="face empty" id="face"><span class="lt" id="fl">&nbsp;</span><span class="nm" id="fn">Ready</span></div></div>
+      <svg viewBox="0 -34 200 240" role="img" aria-label="Current call">
+        <defs>
+          <radialGradient id="rg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#e5484d"/><stop offset=".55" stop-color="#b81d24"/><stop offset="1" stop-color="#6e0d12"/></radialGradient>
+          <linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#9a6c18"/><stop offset=".45" stop-color="#f6d77e"/><stop offset="1" stop-color="#9a6c18"/></linearGradient>
+          <linearGradient id="bd" x1="0" x2="1"><stop offset="0" stop-color="#e9d6b0"/><stop offset=".4" stop-color="#fdf6e6"/><stop offset="1" stop-color="#d9c29a"/></linearGradient>
+          <clipPath id="cp"><circle cx="100" cy="104" r="96"/></clipPath>
+        </defs>
+        <g class="swing">
+          <path d="M100-34v14" stroke="#b08a3a" stroke-width="2"/>
+          <ellipse cx="100" cy="-17" rx="9" ry="8" fill="none" stroke="#c9952e" stroke-width="3.5"/>
+          <rect x="80" y="-10" width="40" height="18" rx="3" fill="url(#gd)"/>
+          <path d="M86-8v14M93-8v14M100-8v14M107-8v14M114-8v14" stroke="#8a5f12" stroke-width="1.2" opacity=".55"/>
+          <g class="g" id="og">
+            <circle cx="100" cy="104" r="96" fill="url(#rg)"/>
+            <g clip-path="url(#cp)">
+              <g fill="#f6d77e" id="dots"></g>
+              <path d="M0 64Q100 82 200 64V146Q100 164 0 146Z" fill="url(#bd)"/>
+              <path d="M0 64Q100 82 200 64M0 146Q100 164 200 146" fill="none" stroke="url(#gd)" stroke-width="5"/>
+              <path d="M0 57Q100 75 200 57M0 153Q100 171 200 153" fill="none" stroke="#f6d77e" stroke-width="1.6" opacity=".8"/>
+              <path d="M0 18Q100 34 200 18M0 192Q100 208 200 192" fill="none" stroke="#f6d77e" stroke-width="1.2" stroke-dasharray="2 5" opacity=".7"/>
+            </g>
+            <ellipse cx="62" cy="40" rx="30" ry="14" fill="#fff" opacity=".32" transform="rotate(-32 62 40)"/>
+            <ellipse cx="48" cy="58" rx="6" ry="4" fill="#fff" opacity=".35" transform="rotate(-32 48 58)"/>
+            <text id="call" x="100" y="128" text-anchor="middle" font-family="'Alfa Slab One',serif" font-size="58"></text>
+          </g>
+        </g>
+      </svg>
     </div>
     <div class="recent"><div class="lbl">Previous calls</div><div class="chips" id="chips"></div></div>
     <div class="patt"><div class="mini" id="mini"></div><div><div class="lbl" style="margin:0">Playing for</div><div class="pname" id="pname"></div></div></div>
@@ -125,37 +141,35 @@ body:not(.clean) .showbar{display:none}
   <button class="btn main" id="next">Call next</button>
   <button class="btn" id="auto">Auto: off</button>
   <div class="prog" title="Time until next auto call"><span id="prog"></span></div>
+  <span class="note" id="cnt"></span>
+  <span class="status" id="status"></span>
   <button class="btn" id="undo">Undo</button>
   <button class="btn" id="newg">New game</button>
   <button class="btn" id="set">Settings</button>
   <button class="btn" id="fs">Full screen</button>
   <button class="btn" id="hide">Hide controls</button>
-  <button class="btn" id="disp">Use as display screen</button>
-  <span class="keys">Space: call · A: auto · U: undo · F: full screen · H: hide</span>
 </div>
 <div class="bar vbar">
-  <span class="keys" style="flex:1" id="vMsg">Following the caller live. New numbers light up on their own.</span>
-  <button class="btn" id="vSound">Sound: off</button>
+  <span class="note" style="flex:1">Following along live. To bring this bar back after hiding it, double-click the title or press H.</span>
+  <span class="status" id="vstatus"></span>
   <button class="btn" id="vfs">Full screen</button>
   <button class="btn" id="vHide">Hide bar</button>
-  <button class="btn" id="vExit">Back to caller controls</button>
   <button class="btn" id="vLogin">Host login</button>
 </div>
-<button class="btn showbar" id="showbar">Show controls</button>
+
+<div class="ov" id="ovPin"><div class="dlg">
+  <h2>Host login</h2>
+  <form id="pinForm">
+  <label class="fld"><span>Host PIN</span><input type="text" id="pinIn" autocomplete="off" inputmode="numeric" maxlength="40"></label>
+  <p class="note" id="pinMsg" role="status"></p>
+  <div class="row"><button type="button" class="btn" data-close>Cancel</button><button class="btn main" type="submit">Unlock controls</button></div>
+  </form>
+</div></div>
 
 <div class="ov" id="ovNew"><div class="dlg">
   <h2>Start a new game?</h2>
   <p>This clears every called number from the board, on every screen following along.</p>
   <div class="row"><button class="btn" data-close>Keep playing</button><button class="btn main" id="confirmNew">New game</button></div>
-</div></div>
-
-<div class="ov" id="ovPin"><div class="dlg">
-  <h2>Host login</h2>
-  <form id="pinForm">
-  <label class="fld"><span>Host PIN</span><input type="text" id="pinIn" autocomplete="off" inputmode="text" maxlength="40"></label>
-  <p class="keys" id="pinMsg" role="status"></p>
-  <div class="row"><button type="button" class="btn" data-close>Cancel</button><button class="btn main" type="submit">Unlock controls</button></div>
-  </form>
 </div></div>
 
 <div class="ov" id="ovSet"><div class="dlg">
@@ -164,39 +178,39 @@ body:not(.clean) .showbar{display:none}
   <label class="fld"><span>Winning pattern</span><select id="sPatt"></select></label>
   <div class="fld" id="customWrap"><span>Tap squares to build your pattern</span><div class="edit" id="sEdit"></div></div>
   <label class="fld"><span>Auto-call every</span><select id="sInt"></select></label>
-  <label class="fld"><span>Chime before each call</span><select id="sChime"></select></label>
-  <div class="fld"><span>Sounds on this device</span><div class="seg"><button class="btn" id="sSound"></button></div></div>
-  <div class="fld"><span>Read numbers aloud</span><div class="seg"><button class="btn" id="sVoice"></button><button class="btn" id="sTest">Test sound</button></div></div>
+  <div class="fld"><span>Connection</span><div class="note" id="sConn"></div></div>
   <div class="fld" id="outWrap"><span>Host mode on this device</span><div class="seg"><button class="btn" id="sOut">Sign out as host</button></div></div>
-  <p class="keys">Using a real ball cage? Click any number on the board to mark or unmark it.</p>
+  <p class="note">Using a real ball cage? Click any number on the board to mark or unmark it. Hide the controls with H, or double-click the title; do the same to bring them back.</p>
   <div class="row"><button class="btn main" data-close>Done</button></div>
 </div></div>
 
 <script>
 {
-/* ====== SETUP: paste your Supabase values here ====== */
+/* ====== SETUP ====== */
 const SUPABASE_URL = 'https://rjcdahrpdcltbzxqxqcp.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJqY2RhaHJwZGNsdGJ6eHF4cWNwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMDYxODksImV4cCI6MjEwODc4MjE4OX0.BHFk7I8ING6l7sNeM67lT-EJ0svJCem9zQXZpsbEp4o';
 const GAME_ID = 'christmas';
-/* ==================================================== */
+/* =================== */
 const L='BINGO', $=id=>document.getElementById(id);
 const COL=['#c8262c','#2a7c6f','#e9785c','#1d5a45','#dc9a2e'], ROT=[-4,3,-2,4,-3];
-const PATTS={line:['Any line','0000000000111110000000000'],corners:['Four corners','1000100000000000000010001'],x:['Letter X','1000101010001000101010001'],tree:['Christmas tree','0010001110111110010000100'],frame:['Outside frame','1111110001100011000111111'],t:['Letter T','1111100100001000010000100'],stamp:['Postage stamp','1100011000000000000000000'],blackout:['Blackout','1111111111111111111111111'],custom:['Custom pattern','']};
+const PATTS={line:['Any line','0000000000111110000000000'],tree:['Christmas tree','0010001110111110010000100'],present:['Gift box','0101011111101011010111111'],cane:['Candy cane','0111010001000010000100001'],star:['Christmas star','0010011111011100101010001'],corners:['Four corners','1000100000000000000010001'],x:['Letter X','1000101010001000101010001'],frame:['Outside frame','1111110001100011000111111'],t:['Letter T','1111100100001000010000100'],stamp:['Postage stamp','1100011000000000000000000'],blackout:['Blackout','1111111111111111111111111'],custom:['Custom pattern','']};
 const INTS=[5,8,10,15,20,30];
-const CHIMES=[['bells','Jingle bells'],['ding','Single ding'],['sleigh','Sleigh shake'],['none','No chime']];
-let S={called:[],patt:'line',custom:Array(25).fill(0),title:'Christmas Party Bingo',int:10,chime:'bells',voice:true,vSound:false,sound:true,display:false,pin:''};
+let S={called:[],patt:'line',custom:Array(25).fill(0),title:'Christmas Party Bingo',int:10,pin:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('xmasBingo3')||'{}'))}catch(e){}
 try{S.pin=localStorage.getItem('xmasBingoPin')||''}catch(e){}
+if(!PATTS[S.patt])S.patt='line';
+const saveLocal=()=>{try{const {pin,...rest}=S;localStorage.setItem('xmasBingo3',JSON.stringify(rest))}catch(e){}};
 const savePin=()=>{try{localStorage.setItem('xmasBingoPin',S.pin)}catch(e){}};
-try{Object.assign(S,JSON.parse(localStorage.getItem('xmasBingo2')||'{}'))}catch(e){}
-const saveLocal=()=>{try{const {pin,...rest}=S;localStorage.setItem('xmasBingo2',JSON.stringify(rest))}catch(e){}};
 const col=n=>Math.floor((n-1)/15), letter=n=>L[col(n)];
-let viewer=false, sb=null, canEdit=true, lastPushed='';
+let viewer=false, sb=null, canEdit=true, lastPushed='', conn='Local game (not connected)';
 
-/* sparkles from the party art */
-{const pts=[[4,9,1.3,3],[12,30,.8,0],[6,62,1,4],[2,88,.7,1],[96,8,1.1,0],[90,26,.8,4],[98,55,1,1],[94,84,1.3,2],[30,4,.7,4],[64,3,.8,1],[48,97,.9,0],[75,96,.7,2]];
+/* sparkles */
+{const pts=[[3,14,1.3,3],[12,34,.8,0],[5,62,1,4],[2,90,.7,1],[97,10,1.1,0],[91,30,.8,4],[98,55,1,1],[95,86,1.3,2],[34,5,.7,4],[60,4,.8,1],[46,97,.9,0],[76,96,.7,2]];
  $('spark').innerHTML=pts.map(([x,y,s,c])=>`<svg x="${x}%" y="${y}%" overflow="visible"><path transform="scale(${s*2.4})" d="M0-10L1.6-1.6L10 0L1.6 1.6L0 10L-1.6 1.6L-10 0L-1.6-1.6Z" fill="${COL[c]}" opacity=".55"/></svg>`).join('')}
+/* ornament dots */
+{let d='';for(const [y,amp] of [[40,10],[176,10]])for(let x=8;x<200;x+=16){const yy=y+amp*(1-((x-100)/100)**2);d+=`<circle cx="${x}" cy="${yy.toFixed(1)}" r="2.2"/>`}$('dots').innerHTML=d}
 
-/* board: BINGO tiles on top, numbers in columns */
+/* board */
 let html=L.split('').map((l,c)=>`<div class="tile" style="--c:${COL[c]};--r:${ROT[c]}deg">${l}</div>`).join('');
 for(let r=0;r<15;r++)for(let c=0;c<5;c++){const n=c*15+r+1;html+=`<button class="cell" style="--c:${COL[c]}" data-n="${n}" aria-label="${L[c]} ${n}">${n}</button>`}
 $('board').innerHTML=html;
@@ -204,40 +218,25 @@ const cells={};$('board').querySelectorAll('.cell').forEach(b=>cells[b.dataset.n
 
 function render(){
   $('title').textContent=S.title||'Bingo';
-  $('cnt').textContent=S.called.length;
+  $('cnt').textContent=S.called.length+' of 75 called';
   const last=S.called[S.called.length-1];
   for(const n in cells){cells[n].classList.toggle('on',S.called.includes(+n));cells[n].classList.toggle('last',+n===last)}
-  const f=$('face');
-  if(last){f.classList.remove('empty');$('fl').textContent=letter(last);$('fl').style.color=COL[col(last)];$('fn').textContent=last}
-  else{f.classList.add('empty');$('fl').innerHTML='&nbsp;';$('fn').textContent='Ready'}
+  const t=$('call');
+  if(last){t.setAttribute('font-family',"'Alfa Slab One',serif");t.setAttribute('font-size','60');t.setAttribute('y','128');
+    t.innerHTML=`<tspan fill="${COL[col(last)]}">${letter(last)}</tspan><tspan dx="8" fill="#3a2418">${last}</tspan>`}
+  else{t.setAttribute('font-family','Yellowtail,cursive');t.setAttribute('font-size','56');t.setAttribute('y','124');t.innerHTML='<tspan fill="#c8262c">Ready</tspan>'}
   $('chips').innerHTML=S.called.slice(-6,-1).reverse().map(n=>`<div class="chip" style="--c:${COL[col(n)]}">${letter(n)}${n}</div>`).join('');
   const p=S.patt==='custom'?S.custom.join(''):PATTS[S.patt][1];
   $('mini').innerHTML=[...p].map((v,i)=>i===12?'<i class="free">★</i>':`<i class="${v==1?'on':''}"></i>`).join('');
   $('pname').textContent=PATTS[S.patt][0];
   $('undo').disabled=!S.called.length;
   $('next').disabled=S.called.length>=75;
-  $('vSound').textContent=S.vSound?'Sound: on':'Sound: off';$('vSound').classList.toggle('on',S.vSound);
   saveLocal();
 }
+function pop(){const g=$('og');g.classList.remove('pop');void g.getBoundingClientRect();g.classList.add('pop')}
+function setStatus(t,ok){conn=t;const bad=ok?'':t;$('status').textContent=bad;$('vstatus').textContent=bad}
 
-/* sound */
-let ac;
-const ctx=()=>{if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac};
-function tone(f,t0,d,type='sine',vol=.25){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+t0);g.gain.linearRampToValueAtTime(vol,a.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+d);o.connect(g).connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+d+.05)}
-function shake(t0){const a=ctx();if(!a)return;const len=a.sampleRate*.08,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);const s=a.createBufferSource(),hp=a.createBiquadFilter(),g=a.createGain();hp.type='highpass';hp.frequency.value=6000;g.gain.value=.35;s.buffer=buf;s.connect(hp).connect(g).connect(a.destination);s.start(a.currentTime+t0)}
-function chime(){
-  if(S.chime==='bells'){[0,.18,.36].forEach(t=>{tone(1319,t,.5);tone(3640,t,.25,'sine',.06)})}
-  else if(S.chime==='ding'){tone(1568,0,1.1);tone(3136,0,.4,'sine',.07)}
-  else if(S.chime==='sleigh'){for(let i=0;i<6;i++)shake(i*.09);tone(2093,.05,.4,'sine',.08)}
-}
-function speak(n){
-  if(!S.voice||!('speechSynthesis' in window))return;
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(`${letter(n)}. ${n}.`);u.rate=.85;speechSynthesis.speak(u)}catch(e){}
-}
-function pop(){const f=$('face');f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')}
-function announce(n,sound=S.sound){if(sound){chime();setTimeout(()=>speak(n),S.chime==='none'?0:650)}pop()}
-
-/* shared game: one document the caller writes, everyone else follows */
+/* shared game via Supabase */
 const shared=()=>({called:S.called.slice(),patt:S.patt,custom:S.custom.slice(),title:S.title});
 let writing=false,dirty=false;
 async function push(){
@@ -246,8 +245,9 @@ async function push(){
   writing=true;
   const st=shared();lastPushed=JSON.stringify(st);
   try{const {error}=await sb.rpc('bingo_update',{p_game:GAME_ID,p_pin:S.pin,p_state:st});
-    if(error){if(/pin/i.test(error.message||'')){S.pin='';savePin();becomeViewer();setLive('Host PIN no longer valid')}else setLive('Save failed · check connection')}}
-  catch(e){setLive('Save failed · check connection')}
+    if(error){if(/pin/i.test(error.message||'')){S.pin='';savePin();canEdit=false;updateMode();setStatus('Host PIN no longer valid')}else setStatus('Not saved, check connection')}
+    else setStatus('Live',true)}
+  catch(e){setStatus('Not saved, check connection')}
   writing=false;
   if(dirty){dirty=false;push()}
 }
@@ -264,60 +264,37 @@ function applyRemote(d){
   Object.assign(S,clean(d));
   const last=S.called[S.called.length-1];
   render();
-  if(last&&last!==prevLast)announce(last,viewer?S.vSound:false);
+  if(last&&last!==prevLast)pop();
 }
+const remote=d=>{if(!d||typeof d!=='object')return;if(!viewer&&(writing||dirty))return;if(!viewer&&JSON.stringify(d)===lastPushed)return;applyRemote(d)};
 function updateMode(){
-  viewer=!canEdit||S.display;
+  viewer=!canEdit;
   document.body.classList.toggle('viewer',viewer);
-  if(viewer){stopAuto();document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'))}
-  $('vExit').style.display=canEdit&&S.display?'':'none';
+  if(viewer){stopAuto();document.querySelectorAll('#ovSet.open,#ovNew.open').forEach(o=>o.classList.remove('open'))}
   $('vLogin').style.display=sb&&!canEdit?'':'none';
   $('outWrap').style.display=sb&&canEdit?'':'none';
-  $('vMsg').textContent=S.display?'Display screen: numbers called from the host device show up here.':'Following the caller live. New numbers light up on their own.';
   render();
 }
-function becomeViewer(){canEdit=false;updateMode()}
-function setDisplay(on){S.display=on;if(on)S.vSound=true;document.body.classList.remove('clean');updateMode();if(on)ctx()}
-function setLive(t,on){$('live').textContent=t;$('live').classList.toggle('on',!!on)}
-
-const remote=d=>{if(!d||typeof d!=='object')return;if(!viewer&&(writing||dirty))return;if(!viewer&&JSON.stringify(d)===lastPushed)return;applyRemote(d)};
-async function fetchState(){
-  const {data,error}=await sb.from('bingo_game').select('state').eq('id',GAME_ID).maybeSingle();
-  if(error)throw error;
-  return data?data.state:null;
-}
-async function checkPin(pin){
-  const {data,error}=await sb.rpc('bingo_check_pin',{p_game:GAME_ID,p_pin:pin});
-  if(error)throw error;
-  return data===true;
-}
-function liveLabel(){setLive(S.display?'Live · display screen':viewer?'Live':'Live · you are the host',true)}
+async function fetchState(){const {data,error}=await sb.from('bingo_game').select('state').eq('id',GAME_ID).maybeSingle();if(error)throw error;return data?data.state:null}
+async function checkPin(pin){const {data,error}=await sb.rpc('bingo_check_pin',{p_game:GAME_ID,p_pin:pin});if(error)throw error;return data===true}
 setTimeout(async()=>{
-  const ok=SUPABASE_URL.startsWith('https://')&&!SUPABASE_KEY.startsWith('PASTE')&&window.supabase;
-  if(!ok){setLive('Local game');return}
+  const ok=SUPABASE_URL.startsWith('https://')&&!SUPABASE_KEY.startsWith('__')&&window.supabase;
+  if(!ok)return;
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});
-  canEdit=false;updateMode();setLive('Connecting…');
+  canEdit=false;updateMode();setStatus('Connecting…');
   try{
     if(S.pin){canEdit=await checkPin(S.pin);if(!canEdit){S.pin='';savePin()}}
     updateMode();
     const st=await fetchState();
     if(st&&Object.keys(st).length)applyRemote(st);else if(canEdit)push();
-    liveLabel();
-  }catch(e){setLive("Can't reach live game")}
-  sb.channel('bingo-'+GAME_ID).on('postgres_changes',{event:'UPDATE',schema:'public',table:'bingo_game',filter:'id=eq.'+GAME_ID},p=>{remote(p.new&&p.new.state);liveLabel()})
-    .subscribe(status=>{if(status==='SUBSCRIBED')liveLabel();else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')setLive('Reconnecting…')});
-  const resync=async()=>{try{remote(await fetchState())}catch(e){}};
+    setStatus('Live',true);
+  }catch(e){setStatus("Can't reach the live game")}
+  sb.channel('bingo-'+GAME_ID).on('postgres_changes',{event:'UPDATE',schema:'public',table:'bingo_game',filter:'id=eq.'+GAME_ID},p=>{remote(p.new&&p.new.state);setStatus('Live',true)})
+    .subscribe(s=>{if(s==='SUBSCRIBED')setStatus('Live',true);else if(s==='CHANNEL_ERROR'||s==='TIMED_OUT')setStatus('Reconnecting…')});
+  const resync=async()=>{try{remote(await fetchState());setStatus('Live',true)}catch(e){setStatus('Reconnecting…')}};
   setInterval(resync,15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)resync()});
 },0);
-
-/* host login */
-$('vLogin').onclick=()=>{$('pinIn').value='';$('pinMsg').textContent='';open('ovPin');setTimeout(()=>$('pinIn').focus(),50)};
-$('pinForm').addEventListener('submit',async e=>{e.preventDefault();const pin=$('pinIn').value.trim();if(!pin)return;
-  $('pinMsg').textContent='Checking…';
-  try{if(await checkPin(pin)){S.pin=pin;savePin();canEdit=true;S.display=false;$('ovPin').classList.remove('open');updateMode();liveLabel()}else $('pinMsg').textContent="That PIN didn't work. Try again."}
-  catch(err){$('pinMsg').textContent="Couldn't reach the game. Check the connection."}});
-$('sOut').onclick=()=>{S.pin='';savePin();canEdit=false;$('ovSet').classList.remove('open');updateMode();liveLabel()};
 
 /* calling */
 function rand(max){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%max}
@@ -326,15 +303,15 @@ function callNext(){
   if(viewer)return;
   const left=[];for(let n=1;n<=75;n++)if(!S.called.includes(n))left.push(n);
   if(!left.length){stopAuto();return}
-  const n=left[rand(left.length)];S.called.push(n);change();announce(n);nextAt=Date.now()+S.int*1000;
+  S.called.push(left[rand(left.length)]);change();pop();nextAt=Date.now()+S.int*1000;
 }
 $('board').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b||viewer)return;const n=+b.dataset.n,i=S.called.indexOf(n);
-  if(i>=0)S.called.splice(i,1);else{S.called.push(n);announce(n)}change()});
+  if(i>=0)S.called.splice(i,1);else{S.called.push(n);pop()}change()});
 function undo(){if(!viewer&&S.called.length){S.called.pop();change()}}
 
 /* auto */
 let timer=null,nextAt=0;
-function startAuto(){if(viewer||S.called.length>=75)return;ctx();nextAt=Date.now()+S.int*1000;timer=setInterval(()=>{const left=nextAt-Date.now();$('prog').style.width=Math.min(100,100-left/(S.int*10))+'%';if(left<=0)callNext()},100);$('auto').classList.add('on');$('auto').textContent='Auto: on · '+S.int+'s'}
+function startAuto(){if(viewer||S.called.length>=75)return;nextAt=Date.now()+S.int*1000;timer=setInterval(()=>{const left=nextAt-Date.now();$('prog').style.width=Math.min(100,100-left/(S.int*10))+'%';if(left<=0)callNext()},100);$('auto').classList.add('on');$('auto').textContent='Auto: on · '+S.int+'s'}
 function stopAuto(){clearInterval(timer);timer=null;$('prog').style.width='0';$('auto').classList.remove('on');$('auto').textContent='Auto: off'}
 const toggleAuto=()=>timer?stopAuto():startAuto();
 
@@ -348,32 +325,35 @@ function fillSettings(){
   $('customWrap').style.display=S.patt==='custom'?'':'none';
   $('sEdit').innerHTML=S.custom.map((v,i)=>i===12?'<button disabled class="on">★</button>':`<button data-i="${i}" class="${v?'on':''}" aria-label="Square ${i+1}"></button>`).join('');
   $('sInt').innerHTML=INTS.map(s=>`<option value="${s}" ${S.int==s?'selected':''}>${s} seconds</option>`).join('');
-  $('sChime').innerHTML=CHIMES.map(([k,v])=>`<option value="${k}" ${S.chime===k?'selected':''}>${v}</option>`).join('');
-  $('sSound').textContent=S.sound?'Sounds: on':'Sounds: off';$('sSound').classList.toggle('on',S.sound);
-  $('sVoice').textContent=S.voice?'Voice: on':'Voice: off';$('sVoice').classList.toggle('on',S.voice);
+  $('sConn').textContent=conn;
 }
 let tT;
 $('sTitle').oninput=e=>{S.title=e.target.value;render();clearTimeout(tT);tT=setTimeout(push,600)};
 $('sPatt').onchange=e=>{S.patt=e.target.value;change();fillSettings()};
 $('sEdit').onclick=e=>{const b=e.target.closest('[data-i]');if(b){S.custom[+b.dataset.i]^=1;change();fillSettings()}};
 $('sInt').onchange=e=>{S.int=+e.target.value;saveLocal();if(timer){stopAuto();startAuto()}};
-$('sChime').onchange=e=>{S.chime=e.target.value;saveLocal();chime()};
-$('sSound').onclick=()=>{S.sound=!S.sound;saveLocal();fillSettings()};
-$('sVoice').onclick=()=>{S.voice=!S.voice;saveLocal();fillSettings()};
-$('sTest').onclick=()=>announce(S.called[S.called.length-1]||7,true);
+$('vLogin').onclick=()=>{$('pinIn').value='';$('pinMsg').textContent='';open('ovPin');setTimeout(()=>$('pinIn').focus(),50)};
+$('pinForm').addEventListener('submit',async e=>{e.preventDefault();const pin=$('pinIn').value.trim();if(!pin||!sb)return;
+  $('pinMsg').textContent='Checking…';
+  try{if(await checkPin(pin)){S.pin=pin;savePin();canEdit=true;$('ovPin').classList.remove('open');updateMode()}else $('pinMsg').textContent="That PIN didn't work. Try again."}
+  catch(err){$('pinMsg').textContent="Couldn't reach the game. Check the connection."}});
+$('sOut').onclick=()=>{S.pin='';savePin();canEdit=false;$('ovSet').classList.remove('open');updateMode()};
 
-/* controls */
-$('next').onclick=()=>{ctx();callNext()};
+/* controls, full screen, hiding */
+$('next').onclick=callNext;
 $('auto').onclick=toggleAuto;
 $('undo').onclick=undo;
 $('newg').onclick=()=>open('ovNew');
 $('set').onclick=()=>{fillSettings();open('ovSet')};
-const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
-$('fs').onclick=fs;$('vfs').onclick=fs;
-$('vSound').onclick=()=>{S.vSound=!S.vSound;if(S.vSound)ctx();render()};
+const fs=()=>{const d=document,el=d.documentElement;try{
+  if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+  else{const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el);if(r&&r.catch)r.catch(()=>{})}}catch(e){}};
 const hide=()=>document.body.classList.toggle('clean');
-$('hide').onclick=hide;$('showbar').onclick=hide;$('vHide').onclick=hide;
-$('disp').onclick=()=>setDisplay(true);$('vExit').onclick=()=>setDisplay(false);
+$('fs').onclick=fs;$('vfs').onclick=fs;
+$('hide').onclick=hide;$('vHide').onclick=hide;
+$('title').addEventListener('dblclick',hide);
+let lastTap=0;$('title').addEventListener('touchend',e=>{const t=Date.now();if(t-lastTap<350){e.preventDefault();hide()}lastTap=t});
+let idleT;document.addEventListener('mousemove',()=>{document.body.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add('idle'),2500)});
 document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='escape'){document.querySelectorAll('.ov.open').forEach(o=>o.classList.remove('open'));return}
@@ -381,7 +361,7 @@ document.addEventListener('keydown',e=>{
   if(k==='f')return fs();
   if(k==='h')return hide();
   if(viewer)return;
-  if(k===' '||k==='enter'){e.preventDefault();ctx();callNext()}
+  if(k===' '||k==='enter'){e.preventDefault();callNext()}
   else if(k==='a')toggleAuto();else if(k==='u')undo();
 });
 updateMode();
