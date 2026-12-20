@@ -193,7 +193,7 @@ function render(){
   const t=$('call');
   if(last){t.setAttribute('font-family',"Anton,'Arial Narrow',sans-serif");t.setAttribute('font-size','62');t.setAttribute('y','123');
     t.innerHTML=`<tspan x="100" y="94" font-size="38" fill="${COL[col(last)]}">${letter(last)}</tspan><tspan x="100" y="152" font-size="66" fill="#1e3f2b">${last}</tspan>`}
-  else{t.setAttribute('font-family',"'Pinyon Script',cursive");t.setAttribute('font-size','44');t.setAttribute('y','114');t.innerHTML='<tspan x="100" y="114" fill="#1e3f2b">Ready</tspan>'}
+  else{t.setAttribute('font-family',"'Pinyon Script',cursive");t.setAttribute('font-size','33');t.setAttribute('y','111');t.innerHTML='<tspan x="100" y="114" fill="#1e3f2b">Ready</tspan>'}
   $('chips').innerHTML=S.called.slice(-6,-1).reverse().map(n=>`<div class="chip" style="--c:${COL[col(n)]}">${letter(n)}${n}</div>`).join('');
   const p=S.patt==='custom'?S.custom.join(''):PATTS[S.patt][1];
   $('mini').innerHTML=[...p].map((v,i)=>i===12?'<i class="free">★</i>':`<i class="${v==1?'on':''}"></i>`).join('');
